@@ -34,12 +34,33 @@
     document.head.append(hint);
   });
   let dialog, frame;
+  let calendarReady = false;
+  let bookingCompleted = false;
   const seen = new Set();
+  const measuredSteps = new Set();
+  function measureStep(step) {
+    const path = window.location.pathname || '';
+    const service = path.startsWith('/biglaw') ? 'biglaw' : path.startsWith('/admissions') ? 'admissions' : 'consulting';
+    const name = service + '_' + step;
+    if (!openaiEnabled || measuredSteps.has(name)) return;
+    measuredSteps.add(name);
+    // Diagnostic steps are custom events, never campaign-goal bookings.
+    // Send no form answers, email addresses, or other invitee information.
+    try {
+      window.oaiq('measure', 'custom', { type: 'custom' }, {
+        custom_event_name: name,
+        opt_out: true
+      });
+    } catch (_) { /* Measurement must not prevent scheduling. */ }
+  }
   function prepareBooking(link) {
     if (!dialog) {
       dialog = document.createElement('dialog');
       dialog.setAttribute('aria-label', 'Book a free 15-minute consultation');
       dialog.className = 'booking-dialog';
+      dialog.addEventListener('close', () => {
+        if (!bookingCompleted) measureStep('booking_closed');
+      });
       const layout = document.createElement('style');
       layout.textContent = `
         .booking-dialog {width:min(960px,96vw);max-width:96vw;padding:16px;border:0;border-radius:16px;background:#fff;color:#25303b;box-sizing:border-box;}
@@ -96,13 +117,21 @@
   }
   document.addEventListener('click', event => {
     const link = event.target.closest('a[href^="https://calendly.com/alirafie-berkeley/new-meeting"]');
-    if (!link || link.dataset.bookingExternal === 'true' || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || typeof HTMLDialogElement === 'undefined') return;
+    const email = event.target.closest('.practice a[href^="mailto:"]');
+    if (email) measureStep('email_contact_clicked');
+    if (!link) return;
+    if (link.dataset.bookingExternal === 'true' || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || typeof HTMLDialogElement === 'undefined') {
+      measureStep('booking_external_opened');
+      return;
+    }
     event.preventDefault();
     prepareBooking(link);
     dialog.classList.remove('booking-preparing');
     dialog.removeAttribute('aria-hidden');
     dialog.removeAttribute('inert');
     dialog.showModal();
+    measureStep('booking_opened');
+    if (calendarReady) measureStep('booking_calendar_ready');
   });
   // Prepare once while phone visitors read; the same frame retains booking tracking.
   // The dialog stays closed and Calendly's own cookie choices remain available.
@@ -118,12 +147,23 @@
     }, 1500);
   }
   window.addEventListener('message', event => {
-    if (event.origin !== 'https://calendly.com' || !frame || event.source !== frame.contentWindow || event.data?.event !== 'calendly.event_scheduled') return;
+    if (event.origin !== 'https://calendly.com' || !frame || event.source !== frame.contentWindow) return;
+    if (event.data?.event === 'calendly.event_type_viewed') {
+      calendarReady = true;
+      if (dialog.open) measureStep('booking_calendar_ready');
+      return;
+    }
+    if (event.data?.event === 'calendly.date_and_time_selected') {
+      if (dialog.open) measureStep('booking_time_selected');
+      return;
+    }
+    if (event.data?.event !== 'calendly.event_scheduled') return;
     const uri = event.data.payload?.event?.uri;
     if (typeof uri !== 'string' || !uri.startsWith('https://api.calendly.com/scheduled_events/')) return;
     const id = uri.split('/').pop();
     if (!id || seen.has(id)) return;
     seen.add(id);
+    bookingCompleted = true;
     // Only a confirmed booking can trigger a conversion; clicks never do.
     if (openaiEnabled) window.oaiq('measure', 'appointment_scheduled', {
       type: 'customer_action'

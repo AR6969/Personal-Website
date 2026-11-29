@@ -239,3 +239,17 @@ body.podcast-mode .podcast-button.brand-spotify {color:#111514;}
  .practice-hero-copy>.practice-free-offer {order:3;margin:0 0 22px;}
  .practice-hero-copy>.practice-consult-actions {order:4;}
 }
+
+/* Concrete service details and preparation examples, without invented quotations. */
+.practice .practice-case-work {margin-top:20px;padding-top:17px;border-top:1px solid var(--site-line);}
+.practice .practice-case-work>span {display:block;font:600 10px/1.5 Arial,sans-serif;letter-spacing:1px;color:var(--site-accent);text-transform:uppercase;margin-bottom:10px;}
+.practice .practice-case-work>p {font:15px/1.75 Arial,sans-serif;color:var(--site-muted);margin:0;}
+.practice-faq {display:grid;grid-template-columns:1fr 1fr;gap:70px;}
+.practice .practice-faq-list details {border-top:1px solid var(--site-line);padding:15px 0;}
+.practice .practice-faq-list summary {font:16px/1.5 Arial,sans-serif;color:var(--site-ink);padding:4px 0;}
+.practice .practice-faq-list details>p {font:14px/1.8 Arial,sans-serif;color:var(--site-muted);margin:16px 0 0;}
+@media(max-width:650px) {
+ .practice .practice-person .practice-case-work {grid-column:1/-1;margin:0;padding-top:15px;}
+ .practice-faq {grid-template-columns:1fr;gap:12px;}
+ .practice .practice-faq .practice-section-heading {margin-bottom:16px;}
+}
