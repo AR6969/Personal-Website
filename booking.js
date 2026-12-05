@@ -90,6 +90,10 @@
       const controls = document.createElement('div');
       controls.className = 'booking-controls';
       controls.append(close, fallback);
+      const priceNote = document.createElement('p');
+      priceNote.className = 'booking-price-note';
+      priceNote.textContent = 'First 15 minutes free. Further editing and coaching: $150/hour, 1-hour minimum. No obligation to continue.';
+      priceNote.style.cssText = 'margin:12px 0 0;font-size:14px;line-height:1.5;flex-shrink:0;';
       frame = document.createElement('iframe');
       frame.title = 'Schedule your free consultation with Ali Rafie';
       frame.className = 'booking-frame';
@@ -111,7 +115,7 @@
       }
       frame.src = url.href;
       fallback.href = externalUrl.href;
-      dialog.append(controls, loading, frame);
+      dialog.append(controls, priceNote, loading, frame);
       document.body.append(dialog);
     }
   }
