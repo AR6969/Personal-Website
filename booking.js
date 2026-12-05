@@ -92,7 +92,7 @@
       controls.append(close, fallback);
       const priceNote = document.createElement('p');
       priceNote.className = 'booking-price-note';
-      priceNote.textContent = 'First 15 minutes free. Further editing and coaching: $150/hour, 1-hour minimum. No obligation to continue.';
+      priceNote.textContent = 'Free 15-minute intro. Optional ongoing help: $150/hour.';
       priceNote.style.cssText = 'margin:12px 0 0;font-size:14px;line-height:1.5;flex-shrink:0;';
       frame = document.createElement('iframe');
       frame.title = 'Schedule your free consultation with Ali Rafie';
